@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENA - Evaluación de Conocimiento RAP 1</title>
+    <style>
+        :root {
+            --verde-sena: #39A900;
+            --azul-sena: #00324D;
+            --gris-fondo: #F4F6F9;
+            --blanco: #FFFFFF;
+            --texto: #333333;
+        }
+
+        /* Bloqueo de selección */
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--gris-fondo);
+            color: var(--texto);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Pantalla de login */
+        #pantalla-bloqueo {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--azul-sena);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: var(--blanco);
+        }
+        .login-box {
+            background: var(--blanco);
+            color: var(--texto);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        .login-box input {
+            width: 80%;
+            padding: 10px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            text-align: center;
+        }
+        .login-box button {
+            background-color: var(--verde-sena);
+            color: var(--blanco);
+            border: none;
+            padding: 10px 25px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* Contenedor Principal */
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background: var(--blanco);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        /* Encabezado Institucional */
+        .header-sena {
+            border-bottom: 4px solid var(--verde-sena);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .logo-sena {
+            width: 80px;
+            height: 80px;
+            background-color: var(--azul-sena);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .logo-sena svg {
+            width: 50px;
+            fill: var(--verde-sena);
+        }
+        .header-title h1 {
+            font-size: 22px;
+            color: var(--azul-sena);
+            margin: 0;
+            text-transform: uppercase;
+        }
+        .header-title h2 {
+            font-size: 16px;
+            color: #555;
+            margin: 5px 0 0 0;
+        }
+
+        /* Datos del Aprendiz */
+        .datos-aprendiz {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            background: #EBF3F5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--azul-sena);
+        }
+        .datos-aprendiz label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .datos-aprendiz input {
+            width: 95%;
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-top: 4px;
+        }
+
+        /* Detalles Técnicos */
+        .detalles-evaluacion {
+            font-size: 13px;
+            background: #f9f9f9;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+
+        /* Temporizador Flotante */
+        #cronometro-flotante {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--azul-sena);
+            color: var(--blanco);
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            border: 2px solid var(--verde-sena);
+            display: none;
+        }
+        .urgente {
+            background: #cc0000 !important;
+            animation: parpadeo 1s infinite;
+        }
+        @keyframes parpadeo {
+            50% { opacity: 0.7; }
+        }
+
+        /* Preguntas */
+        .pregunta-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .pregunta-texto {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: var(--azul-sena);
+        }
+        .opcion-container {
+            display: block;
+            position: relative;
+            padding-left: 35px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .opcion-container input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .checkmark {
+            position: absolute;
+            top: 0; left: 0; height: 20px; width: 20px;
+            background-color: #eee;
+            border-radius: 50%;
+            border: 1px solid #ccc;
+        }
+        .opcion-container:hover input ~ .checkmark {
+            background-color: #ccc;
+        }
+        .opcion-container input:checked ~ .checkmark {
+            background-color: var(--verde-sena);
+            border-color: var(--verde-sena);
+        }
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+        }
+        .opcion-container input:checked ~ .checkmark:after {
+            display: block;
+        }
+        .opcion-container .checkmark:after {
+            top: 6px; left: 6px; width: 8px; height: 8px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        /* Botón de envío */
+        .btn-enviar {
+            background-color: var(--azul-sena);
+            color: var(--blanco);
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            display: block;
+            margin: 30px auto 0 auto;
+            transition: background 0.3s;
+        }
+        .btn-enviar:hover {
+            background-color: #004d73;
+        }
+
+        /* Retroalimentación */
+        .retro-resultado {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            display: none;
+            font-weight: bold;
+        }
+        .correcto { background-color: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .incorrecto { background-color: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+
+        /* Panel Final de Resultados */
+        #resultado-final {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        .aprobado-box { background-color: #d4edda; color: #155724; border: 2px solid #28a745; }
+        .reprobado-box { background-color: #f8d7da; color: #721c24; border: 2px solid #dc3545; }
+        .emoji { font-size: 70px; margin-bottom: 10px; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="pantalla-bloqueo">
+        <div class="login-box">
+            <h2>SENA - Control de Acceso</h2>
+            <p>Por favor ingrese el código institucional proporcionado por el instructor para iniciar la evaluación:</p>
+            <input type="password" id="codigo-acceso" placeholder="Código de acceso">
+            <br>
+            <button onclick="verificarCodigo()">Acceder a la Evaluación</button>
+        </div>
+    </div>
+
+    <div id="cronometro-flotante">Tiempo: <span id="tiempo-restante">30:00</span></div>
+
+    <div class="container" id="evaluacion-container">
+        
+        <div class="header-sena">
+            <div class="logo-sena">
+                <svg viewBox="0 0 512 512">
+                    <path d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256 256-114.6 256-256S397.4 0 256 0zm0 466.7c-116.2 0-210.7-94.5-210.7-210.7S139.8 45.3 256 45.3s210.7 94.5 210.7 210.7-94.5 210.7-210.7 210.7z"/>
+                    <circle cx="256" cy="256" r="64"/>
+                    <path d="M256 128c-70.6 0-128 57.4-128 128s57.4 128 128 128 128-57.4 128-128-57.4-128-128-128zm0 213.3c-47 0-85.3-38.3-85.3-85.3s38.3-85.3 85.3-85.3 85.3 38.3 85.3 85.3-38.3 85.3-85.3 85.3z"/>
+                </svg>
+            </div>
+            <div class="header-title">
+                <h1>Servicio Nacional de Aprendizaje SENA</h1>
+                <h2>Evidencia de Conocimiento: Cuestionario de Evaluación</h2>
+            </div>
+        </div>
+
+        <form id="quiz-form" onsubmit="calcularResultados(event)">
+            <div class="datos-aprendiz">
+                <div>
+                    <label>Nombre Completo del Aprendiz:</label>
+                    <input type="text" required id="nombre-aprendiz">
+                </div>
+                <div>
+                    <label>Número de Documento de Identidad:</label>
+                    <input type="text" required id="doc-aprendiz">
+                </div>
+                <div>
+                    <label>Número de Ficha:</label>
+                    <input type="text" required id="ficha-aprendiz">
+                </div>
+                <div>
+                    <label>Fecha de Aplicación:</label>
+                    <input type="date" required id="fecha-evaluacion">
+                </div>
+            </div>
+
+            <div class="detalles-evaluacion">
+                <strong>Programa de Formación:</strong> Gestión Administrativa del Sector Salud.<br>
+                <strong>Competencia:</strong> Gestión de recursos físicos en las entidades de salud.<br>
+                <strong>Resultado de Aprendizaje (RAP 1):</strong> Determinar mecanismos técnico administrativos para la adquisición de recursos físicos en entidades de salud de acuerdo con requerimientos institucionales.<br><br>
+                <strong>Objetivo:</strong> Validar los conocimientos del aprendiz respecto a los criterios de selección, normatividad legal vigente (INVIMA, Tecnovigilancia) y planeación del plan anual de compras en Instituciones Prestadoras de Servicios de Salud (IPS).<br>
+                <strong>Criterio de Calificación:</strong> 20 preguntas en total. Valor por pregunta: 5 puntos. Puntuación Máxima: 100 puntos. Mínimo para aprobar: Superior a 70 puntos.
+            </div>
+
+            <div id="contenedor-preguntas"></div>
+
+            <button type="submit" class="btn-enviar" id="btn-finalizar">Finalizar y Evaluar</button>
+        </form>
+
+        <div id="resultado-final"></div>
+    </div>
+
+    <script>
+        // Banco de preguntas original estructurado
+        const bancoPreguntas = [
+            {
+                id: 1,
+                pregunta: "Una entidad de salud requiere adquirir insumos para una nueva sala de cirugía. El profesional encargado propone incluir monitores de signos vitales, retractores, bisturíes, suturas y campos estériles. ¿Cuál fue el principal criterio utilizado para seleccionar dichos recursos?",
+                opciones: [
+                    { texto: "Valor comercial de cada producto.", esCorrecta: false },
+                    { texto: "Clasificación de los insumos según el proceso asistencial donde serán utilizados.", esCorrecta: true },
+                    { texto: "Preferencias del proveedor.", esCorrecta: false },
+                    { texto: "Cantidad de personal disponible.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 2,
+                pregunta: "Una auditoría interna evidencia que fueron adquiridos grandes volúmenes de apósitos hidrocoloides, aunque el servicio únicamente atiende heridas agudas de baja complejidad. ¿Qué principio de la gestión de recursos físicos fue incumplido?",
+                opciones: [
+                    { texto: "Planeación basada en necesidades institucionales.", esCorrecta: true },
+                    { texto: "Confidencialidad administrativa.", esCorrecta: false },
+                    { texto: "Publicidad contractual.", esCorrecta: false },
+                    { texto: "Delegación administrativa.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 3,
+                pregunta: "Una IPS desarrolla un estudio técnico para la adquisición de insumos médicos. Durante el análisis identifica que algunos productos poseen baja rotación y fecha de vencimiento próxima. ¿Cuál estrategia administrativa reduce el riesgo de pérdidas económicas?",
+                opciones: [
+                    { texto: "Comprar grandes cantidades para obtener descuentos.", esCorrecta: false },
+                    { texto: "Realizar adquisiciones considerando rotación, consumo proyectado y vida útil del producto.", esCorrecta: true },
+                    { texto: "Comprar todos los productos una vez al año.", esCorrecta: false },
+                    { texto: "Priorizar únicamente el menor precio ofertado.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 4,
+                pregunta: "En el marco de la planeación presupuestaria para la Unidad de Cuidados Intensivos (UCI), la subgerencia administrativa analiza el balance entre insumos fungibles (desechables) y equipos biomédicos complementarios necesarios para el monitoreo postoperatorio. Desde la perspectiva de los mecanismos técnico-administrativos del RAP 1, la adquisición de insumos para la administración de medicamentos por vía parenteral (intravenosa continua) exige verificar previamente que la institución cuente con la infraestructura logística y los activos fijos complementarios consistentes en:",
+                opciones: [
+                    { texto: "Oxímetros de pulso y desfibriladores externos.", esCorrecta: false },
+                    { texto: "Monitores de signos vitales y electrocardiogramas.", esCorrecta: false },
+                    { texto: "Bombas de infusión y equipos de goteo intravenoso.", esCorrecta: true },
+                    { texto: "Sistemas de administración transdérmica mediante parches.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 5,
+                pregunta: "Una IPS de III nivel requiere adquirir 40 bombas de infusión para ampliar su Unidad de Cuidados Intensivos. Durante el proceso de evaluación técnica, uno de los proveedores ofrece el menor precio, pero los equipos no cuentan con registro sanitario vigente expedido por el INVIMA. ¿Cuál debería ser la decisión del comité de compras?",
+                opciones: [
+                    { texto: "Comprar los equipos porque el ahorro económico beneficia el presupuesto institucional.", esCorrecta: false },
+                    { texto: "Comprar únicamente una parte mientras el proveedor tramita el registro sanitario.", esCorrecta: false },
+                    { texto: "Rechazar la oferta porque el cumplimiento de los requisitos regulatorios es indispensable antes de cualquier adquisición.", esCorrecta: true },
+                    { texto: "Comprar los equipos siempre que el fabricante garantice el funcionamiento mediante una póliza.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 6,
+                pregunta: "Una IPS detecta que varios oxímetros adquiridos recientemente presentan fallas repetitivas que podrían comprometer la seguridad del paciente. ¿Cuál debe ser la primera actuación institucional?",
+                opciones: [
+                    { texto: "Continuar utilizándolos mientras se verifica el daño.", esCorrecta: false },
+                    { texto: "Esperar nuevas fallas para confirmar el comportamiento del equipo.", esCorrecta: false },
+                    { texto: "Activar el Programa Institucional de Tecnovigilancia y reportar el evento conforme a la normativa vigente.", esCorrecta: true },
+                    { texto: "Solicitar únicamente la garantía comercial al proveedor.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 7,
+                pregunta: "Una institución recibe una donación internacional de dispositivos médicos. Antes de incorporarlos al inventario institucional, el responsable debe verificar prioritariamente:",
+                opciones: [
+                    { texto: "El país de fabricación.", esCorrecta: false },
+                    { texto: "La publicidad del fabricante.", esCorrecta: false },
+                    { texto: "Registro sanitario, clasificación del riesgo, condiciones técnicas y requisitos regulatorios.", esCorrecta: true },
+                    { texto: "El valor comercial de los equipos.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 8,
+                pregunta: "Durante una auditoría interna se identifica que el proceso de adquisición de dispositivos médicos no contempla la revisión del Programa de Tecnovigilancia del proveedor. ¿Cuál riesgo genera principalmente esta omisión?",
+                opciones: [
+                    { texto: "Incremento del tiempo de contratación.", esCorrecta: false },
+                    { texto: "Incumplimiento de los requisitos de vigilancia sanitaria y mayor riesgo para la seguridad del paciente.", esCorrecta: true },
+                    { texto: "Mayor costo administrativo.", esCorrecta: false },
+                    { texto: "Duplicidad en los registros contables.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 9,
+                pregunta: "Después de adquirir un nuevo equipo biomédico, la institución detecta un evento adverso serio asociado a su utilización. ¿Cuál es la actuación más adecuada del responsable institucional?",
+                opciones: [
+                    { texto: "Esperar el informe del fabricante antes de realizar cualquier actuación.", esCorrecta: false },
+                    { texto: "Reportar inmediatamente el evento al Programa Nacional de Tecnovigilancia dentro del tiempo establecido, implementar acciones preventivas y gestionar el análisis institucional.", esCorrecta: true },
+                    { texto: "Retirar únicamente el equipo involucrado sin reportar el evento.", esCorrecta: false },
+                    { texto: "Solicitar únicamente el cambio del equipo al proveedor.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 10,
+                pregunta: "En una auditoría interna al inventario físico de una clínica de mediana complejidad, se descubre que un lote de ventiladores mecánicos recién adquiridos presenta un fallo repetitivo de programación que altera los ciclos de volumen total. No obstante, por una rápida intervención de los terapeutas respiratorios que activaron sistemas manuales, ningún paciente ha sufrido daños físicos ni muertes. Administrativamente, este suceso altera la gestión de recursos de salud y debe ser catalogado de forma inmediata en el plan de contingencia técnico como:",
+                opciones: [
+                    { texto: "Un evento adverso serio que exige reporte inmediato y congelamiento presupuestal total.", esCorrecta: false },
+                    { texto: "Una falla de funcionamiento ordinaria que no requiere intervención técnico-administrativa ni reporte a la red nacional.", esCorrecta: false },
+                    { texto: "Un incidente adverso serio que pudo haber llevado a la muerte o deterioro de la salud, pero se evitó por una barrera de seguridad o azar.", esCorrecta: true },
+                    { texto: "Un evento adverso no serio debido a que la incapacidad permanente generada fue inferior al 5% según el glosario epidemiológico.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 11,
+                pregunta: "Durante un proceso de contratación para adquirir ventiladores pulmonares, el proveedor presents un equipo con registro sanitario vigente, pero el comité técnico identifica modificaciones realizadas después de su fabricación que no aparecen autorizadas por el INVIMA. Desde la perspectiva del riesgo sanitario, la IPS debe concluir que el equipo es:",
+                opciones: [
+                    { texto: "Un dispositivo médico repotenciado.", esCorrecta: false },
+                    { texto: "Un dispositivo médico alterado.", esCorrecta: true },
+                    { texto: "Un equipo biomédico nuevo.", esCorrecta: false },
+                    { texto: "Un dispositivo de demostración.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 12,
+                pregunta: "Una IPS necesita adquirir implantes cardiovasculares permanentes destinados a permanecer de forma continua dentro del organismo y mantener funciones vitales. Según la clasificación por riesgo, estos dispositivos corresponden a:",
+                opciones: [
+                    { texto: "Clase I.", esCorrecta: false },
+                    { texto: "Clase IIA.", esCorrecta: false },
+                    { texto: "Clase IIB.", esCorrecta: false },
+                    { texto: "Clase III.", esCorrecta: true }
+                ]
+            },
+            {
+                id: 13,
+                pregunta: "En una auditoría interna se evidencia que la institución realiza compras frecuentes de emergencia debido al agotamiento inesperado de insumos. ¿Cuál componente del plan de compras presenta la principal debilidad?",
+                opciones: [
+                    { texto: "Estrategia de negociación.", esCorrecta: false },
+                    { texto: "Análisis de la demanda y planificación de necesidades.", esCorrecta: true },
+                    { texto: "Elaboración de contratos.", esCorrecta: false },
+                    { texto: "Gestión documental.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 14,
+                pregunta: "Durante la evaluación de proveedores, dos empresas cumplen con los requisitos técnicos y financieros. Una presenta mayor experiencia en el sector salud y mejores indicadores históricos de cumplimiento contractual. ¿Cuál decisión es más consistente con una gestión estratégica de compras?",
+                opciones: [
+                    { texto: "Seleccionar aleatoriamente cualquiera de los dos proveedores.", esCorrecta: false },
+                    { texto: "Elegir al proveedor con mayor experiencia y mejor desempeño demostrado.", esCorrecta: true },
+                    { texto: "Seleccionar únicamente al proveedor con menor precio.", esCorrecta: false },
+                    { texto: "Suspender el proceso de adquisición.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 15,
+                pregunta: "Una IPS de alta complejidad necesita adquirir ventiladores mecánicos debido al incremento de pacientes críticos. El comité de compras propone seleccionar al proveedor que ofrece el menor precio, aunque posee antecedentes de incumplimiento en tiempos de entrega y no evidencia certificaciones recientes de calidad. ¿Cuál sería la decisión técnicamente más adecuada?",
+                opciones: [
+                    { texto: "Seleccionar al proveedor por representar el menor costo para la institución.", esCorrecta: false },
+                    { texto: "Elegir al proveedor considerando integralmente criterios de calidad, capacidad de suministro, cumplimiento normativo, experiencia y precio.", esCorrecta: true },
+                    { texto: "Comprar directamente para disminuir el tiempo del proceso.", esCorrecta: false },
+                    { texto: "Dividir la compra entre varios proveedores únicamente con base en el costo.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 16,
+                pregunta: "Durante la elaboración del plan anual de compras, el responsable identifica que cada servicio solicita insumos sin justificar cantidades ni frecuencia de consumo. ¿Cuál mecanismo técnico-administrativo debe aplicarse inicialmente?",
+                opciones: [
+                    { texto: "Elaborar inmediatamente las órdenes de compra.", esCorrecta: false },
+                    { texto: "Realizar un análisis de demanda institucional para determinar necesidades reales de adquisición.", esCorrecta: true },
+                    { texto: "Negociar descuentos con proveedores.", esCorrecta: false },
+                    { texto: "Contratar un proveedor único para todos los servicios.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 17,
+                pregunta: "El líder de abastecimiento debe diseñar un mecanismo técnico-administrativo para garantizar adquisiciones eficientes, oportunas y ajustadas a las necesidades institucionales. ¿Cuál secuencia representa correctamente el proceso de adquisición?",
+                opciones: [
+                    { texto: "Identificacion-Recepción → Evaluación de proveedores → Identificación de necesidades → Orden de compra.", esCorrecta: false },
+                    { texto: "Identificación de necesidades → Definición de especificaciones → Búsqueda y evaluación de proveedores → Selección y negociación → Orden de compra → Recepción y control de calidad → Seguimiento del proveedor.", esCorrecta: true },
+                    { texto: "Orden de compra → Identificación de necesidades → Recepción → Pago.", esCorrecta: false },
+                    { texto: "Inventario → Contrato → Cotización → Selección.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 18,
+                pregunta: "Durante la recepción técnica de un lote de jeringas desechables, el responsable del almacén identifica que el número de lote registrado en el empaque no coincide con el registrado en la factura y en el certificado del proveedor. ¿Cuál debe ser la actuación más adecuada antes de aceptar el ingreso de los dispositivos al inventario institucional?",
+                opciones: [
+                    { texto: "Recibir el lote porque el proveedor es reconocido por la institución.", esCorrecta: false },
+                    { texto: "Recibir únicamente una parte del pedido mientras se aclara la diferencia.", esCorrecta: false },
+                    { texto: "Suspender la recepción del lote hasta verificar la trazabilidad documental y la conformidad del producto.", esCorrecta: true },
+                    { texto: "Incorporar el lote al inventario y realizar posteriormente la verificación documental.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 19,
+                pregunta: "Una IPS está revisando su procedimiento para la adquisición de dispositivos médicos con el propósito de fortalecer la seguridad del paciente. El líder de calidad propone incorporar como requisito obligatorio la consulta de alertas sanitarias emitidas por el INVIMA antes de adjudicar cualquier contrato. ¿Cuál es el principal propósito de esta medida?",
+                opciones: [
+                    { texto: "Reducir el tiempo de evaluación de las ofertas.", esCorrecta: false },
+                    { texto: "Disminuir el número de proveedores participantes.", esCorrecta: false },
+                    { texto: "Identificar oportunamente riesgos asociados a los dispositivos médicos y prevenir la adquisición de tecnologías que puedan comprometer la seguridad de pacientes y usuarios.", esCorrecta: true },
+                    { texto: "Favorecer exclusivamente a los proveedores con mayor experiencia comercial.", esCorrecta: false }
+                ]
+            },
+            {
+                id: 20,
+                pregunta: "Una institución de salud requiere adquirir un equipo biomédico para cirugía laparoscópica. Durante la evaluación de las ofertas, uno de los proveedores presenta un certificado de mantenimiento preventivo, pero no evidencia la existencia del Registro Sanitario expedido por el INVIMA. ¿Cuál debe ser la decisión técnicamente más apropiada?",
+                opciones: [
+                    { texto: "Continuar el proceso porque el mantenimiento garantiza la seguridad del equipo.", esCorrecta: false },
+                    { texto: "Aceptar la oferta siempre que el fabricante sea reconocido internacionalmente.", esCorrecta: false },
+                    { texto: "Rechazar la propuesta hasta verificar el cumplimiento de los requisitos técnico-legales exigidos para la comercialización del equipo biomédico.", esCorrecta: true },
+                    { texto: "Permitir que el registro sanitario sea presentado después de la adjudicación del contrato.", esCorrecta: false }
+                ]
+            }
+        ];
+
+        let tiempoTotal = 30 * 60; // 30 Minutos en segundos
+        let intervaloTiempo;
+
+        // Función para verificar la contraseña
+        function verificarCodigo() {
+            const token = document.getElementById('codigo-acceso').value;
+            if (token === "Sena2026") {
+                document.getElementById('pantalla-bloqueo').style.display = 'none';
+                document.getElementById('evaluacion-container').style.display = 'block';
+                document.getElementById('cronometro-flotante').style.display = 'block';
+                inicializarEvaluacion();
+            } else {
+                alert("Código de acceso incorrecto. Intente nuevamente.");
+            }
+        }
+
+        // Algoritmo de desordenado de arreglos (Fisher-Yates)
+        function barajar(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Renderizado del Quiz
+        function inicializarEvaluacion() {
+            const preguntasBarajadas = barajar([...bancoPreguntas]);
+            const contenedor = document.getElementById('contenedor-preguntas');
+            contenedor.innerHTML = "";
+
+            preguntasBarajadas.forEach((p, index) => {
+                const opcionesBarajadas = barajar([...p.opciones]);
+                
+                let htmlOpciones = "";
+                opcionesBarajadas.forEach((opcion, i) => {
+                    htmlOpciones += `
+                        <label class="opcion-container">
+                            ${opcion.texto}
+                            <input type="radio" name="pregunta-${p.id}" value="${opcion.esCorrecta}">
+                            <span class="checkmark"></span>
+                        </label>
+                    `;
+                });
+
+                const card = document.createElement('div');
+                card.className = "pregunta-card";
+                card.innerHTML = `
+                    <div class="pregunta-texto">${index + 1}. ${p.pregunta}</div>
+                    <div class="opciones-block">${htmlOpciones}</div>
+                    <div class="retro-resultado" id="retro-${p.id}"></div>
+                `;
+                contenedor.appendChild(card);
+            });
+
+            iniciarCronometro();
+        }
+
+        // Control de Tiempo
+        function iniciarCronometro() {
+            intervaloTiempo = setInterval(() => {
+                let minutos = Math.floor(tiempoTotal / 60);
+                let segundos = tiempoTotal % 60;
+
+                minutos = minutos < 10 ? '0' + minutos : minutos;
+                segundos = segundos < 10 ? '0' + segundos : segundos;
+
+                document.getElementById('tiempo-restante').innerText = `${minutos}:${segundos}`;
+
+                if (tiempoTotal <= 300) { // Menos de 5 minutos
+                    document.getElementById('cronometro-flotante').classList.add('urgente');
+                }
+
+                if (tiempoTotal <= 0) {
+                    clearInterval(intervaloTiempo);
+                    document.getElementById('cronometro-flotante').innerText = "TIEMPO AGOTADO";
+                    bloquearYEnviar();
+                }
+                tiempoTotal--;
+            }, 1000);
+        }
+
+        function bloquearYEnviar() {
+            alert("El tiempo de la evaluación ha expirado. Se procesarán las respuestas capturadas hasta el momento.");
+            document.getElementById('quiz-form').dispatchEvent(new Event('submit'));
+        }
+
+        // Evaluación de Resultados
+        function calcularResultados(event) {
+            event.preventDefault();
+            clearInterval(intervaloTiempo);
+            document.getElementById('cronometro-flotante').style.display = 'none';
+            document.getElementById('btn-finalizar').style.display = 'none';
+
+            let correctas = 0;
+            
+            bancoPreguntas.forEach(p => {
+                const inputSeleccionado = document.querySelector(`input[name="pregunta-${p.id}"]:checked`);
+                const divRetro = document.getElementById(`retro-${p.id}`);
+                
+                // Buscar cuál era la opción correcta para mostrar en la retroalimentación
+                const opcionCorrectaText = p.opciones.find(o => o.esCorrecta).texto;
+
+                divRetro.style.display = "block";
+
+                if (inputSeleccionado) {
+                    if (inputSeleccionado.value === "true") {
+                        correctas++;
+                        divRetro.innerText = "¡Correcto! (+5 Puntos)";
+                        divRetro.className = "retro-resultado correcto";
+                    } else {
+                        divRetro.innerHTML = `Incorrecto. (0 Puntos)<br><small>Respuesta Correcta: ${opcionCorrectaText}</small>`;
+                        divRetro.className = "retro-resultado incorrecto";
+                    }
+                } else {
+                    divRetro.innerHTML = `No respondida. (0 Puntos)<br><small>Respuesta Correcta: ${opcionCorrectaText}</small>`;
+                    divRetro.className = "retro-resultado incorrecto";
+                }
+            });
+
+            const puntajeFinal = correctas * 5;
+            const panelFinal = document.getElementById('resultado-final');
+            panelFinal.style.display = "block";
+
+            // Deshabilitar todas las opciones para evitar manipulaciones post-entrega
+            const todasLasOpciones = document.querySelectorAll('input[type="radio"]');
+            todasLasOpciones.forEach(input => input.disabled = true);
+
+            if (puntajeFinal >= 70) {
+                panelFinal.className = "aprobado-box";
+                panelFinal.innerHTML = `
+                    <div class="emoji">😃</div>
+                    <h2>¡EVALUACIÓN APROBADA!</h2>
+                    <p><strong>Aprendiz:</strong> ${document.getElementById('nombre-aprendiz').value}</p>
+                    <p><strong>Puntuación Lograda:</strong> ${puntajeFinal} / 100 Puntos</p>
+                    <p>Excelente desempeño en la gestión técnica y regulatoria de los recursos físicos de salud. ¡Continúa con ese gran nivel profesional!</p>
+                `;
+            } else {
+                panelFinal.className = "reprobado-box";
+                panelFinal.innerHTML = `
+                    <div class="emoji">😔</div>
+                    <h2>EVALUACIÓN NO APROBADA</h2>
+                    <p><strong>Aprendiz:</strong> ${document.getElementById('nombre-aprendiz').value}</p>
+                    <p><strong>Puntuación Lograda:</strong> ${puntajeFinal} / 100 Puntos</p>
+                    <p>Debe estudiar y esforzarse más para ser mejor. Repase la normatividad de Tecnovigilancia y los ciclos de adquisición institucional.</p>
+                `;
+            }
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        // Protección adicional contra atajos de copiado (Ctrl+C, Ctrl+U, F12)
+        document.onkeydown = function(e) {
+            if (e.keyCode == 123) return false; // F12
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 73) return false; // Ctrl+Shift+I
+            if (e.ctrlKey && e.keyCode == 85) return false; // Ctrl+U
+            if (e.ctrlKey && e.keyCode == 67) return false; // Ctrl+C
+        };
+    </script>
+</body>
+</html>
